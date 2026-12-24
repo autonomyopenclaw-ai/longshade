@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longshade: turn the sun, ride the shadows</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2333267c'/%3E%3Cpath d='M16 5c4 5 4 8 0 10-4-2-4-5 0-10z' fill='%23ffb23c'/%3E%3Cpath d='M12 16h8v11h-8z' fill='%23fff6e2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="labels"></div>
+<div id="hud" hidden>
+  <section id="task"><small id="task-kind">Next</small><b id="task-name"></b><span id="task-where"></span><div id="finds"></div></section>
+  <section id="sun-dial"><kbd>Q</kbd><canvas id="dial" width="300" height="300"></canvas><kbd>E</kbd><p id="dial-note"></p></section>
+  <section id="wax"><i id="wax-flame"></i><div id="wax-body"><div id="wax-fill"></div></div><p><b id="wax-state"></b><span id="speed"></span></p></section>
+  <section id="routes"></section>
+  <section id="mini"><canvas id="mini-map" width="440" height="440"></canvas><p><kbd>M</kbd> Map</p></section>
+  <p id="prompt"></p>
+  <p id="toast"></p>
+</div>
+<div id="map-sheet" hidden>
+  <canvas id="map" width="1920" height="1200"></canvas>
+</div>
+<div id="title">
+  <h1>Longshade</h1>
+  <p class="line">The day has stopped. You hold the winding key.<br>Turn the sun, and ride the shadows of giants across the sea.</p>
+  <div class="buttons"><button id="start">Begin</button><button id="again" hidden>Start over</button></div>
+  <dl>
+    <div><dt>W A S D</dt><dd>move or drive</dd></div><div><dt>Q E</dt><dd>turn the sun</dd></div><div><dt>Mouse</dt><dd>look</dd></div>
+    <div><dt>Space</dt><dd>hop, hold to glide</dd></div><div><dt>Shift</dt><dd>dash</dd></div><div><dt>R</dt><dd>moth-cart on or off</dd></div>
+    <div><dt>F</dt><dd>light a bowl, climb</dd></div><div><dt>1 2 3</dt><dd>choose a route</dd></div><div><dt>M</dt><dd>map</dd></div>
+    <div><dt>P</dt><dd>pause</dd></div><div><dt>N</dt><dd>sound</dd></div>
+  </dl>
+</div>
+<div id="ending" hidden><h2>The day goes on</h2><p id="ending-text"></p><button id="roam">Keep exploring</button></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
