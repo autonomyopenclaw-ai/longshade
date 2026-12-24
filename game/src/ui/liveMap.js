@@ -5,6 +5,7 @@ import { GIANTS } from '../giants/sixteenGiants.js';
 import { SHEET } from '../giants/silhouettes.js';
 import { clockText, isDay, lightAt } from '../sun/turnTheSun.js';
 import { homeIsle } from '../discover/shadeBlooms.js';
+import { lettersFor } from '../discover/giantsLetters.js';
 
 const CELLS_PER_METRE = 0.42;
 export const ROUTE_COLOURS = ['#ffc540', '#ff7d5c', '#7fd4ff'];
@@ -48,6 +49,26 @@ function pointAlong(points, share) {
     left -= lengths[i];
   }
   return points[points.length - 1];
+}
+
+/** A sealed letter: Wick is carrying one for the giant above it. */
+function drawEnvelope(ctx, x, y) {
+  ctx.fillStyle = '#fff6e2';
+  ctx.strokeStyle = '#241a3c';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.roundRect(x - 21, y - 14, 42, 28, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x - 19, y - 11);
+  ctx.lineTo(x, y + 4);
+  ctx.lineTo(x + 19, y - 11);
+  ctx.stroke();
+  ctx.fillStyle = '#e2442f';
+  ctx.beginPath();
+  ctx.arc(x, y + 4, 6, 0, 7);
+  ctx.fill();
 }
 
 function stencil(trace, colour) {
@@ -181,6 +202,7 @@ export function createLiveMap(traces) {
         const x = X(ISLANDS[i].x);
         const y = Y(ISLANDS[i].z) + 62;
         word(ctx, giant.name, x, y, i === state.target ? 40 : 30, i === state.target ? '#ffc540' : '#fff6e2');
+        if (lettersFor(state, i) > 0) drawEnvelope(ctx, x, y + 26);
       });
       state.routes.forEach((route, i) => {
         const p = pointAlong(route.points, 0.4 + i * 0.13);

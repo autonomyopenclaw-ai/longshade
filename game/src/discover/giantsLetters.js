@@ -22,3 +22,6 @@ export const LETTERS = [
   ['Cat', 'Fox', 'We both know who sleeps in the warm patch.'],
   ['Bottle', 'Heron', 'Dear whoever finds this: you did! Write back.'],
 ].map(([from, to, words], index) => ({ index, from: named(from), to: named(to), words }));
+
+/** How many letters in Wick's satchel are for this giant. */
+export const lettersFor = (state, giant) => LETTERS.filter((letter) => letter.to === giant && state.letters[letter.index] === 'carried').length;

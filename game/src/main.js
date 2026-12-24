@@ -96,7 +96,7 @@ function tell(event) {
   else if (event.kind === 'dayRestarted') {
     keepJourney(game.save());
     const { state } = game;
-    $('ending-text').textContent = `Sixteen giants awake after ${Math.round(state.seconds / 60)} minutes and ${(state.metres / 1000).toFixed(1)} km. ${game.blooms.filter((b) => b.found).length} of 48 blooms opened, ${state.letters.filter((l) => l === 'read').length} of 15 letters read. The sun will move on its own now, but it says you may still borrow it.`;
+    $('ending-text').textContent = `Sixteen giants awake after ${Math.round(state.seconds / 60)} minutes and ${(state.metres / 1000).toFixed(1)} km. ${game.blooms.filter((b) => b.found).length} of 48 blooms opened, ${state.letters.filter((l) => l === 'read').length} of 15 letters read. The winding key is yours to keep, and there is plenty of day left to turn.`;
     $('ending').hidden = false;
     document.exitPointerLock?.();
   }
@@ -120,8 +120,12 @@ function frame(now) {
         input.spent();
       }
       game.takeEvents().forEach(tell);
-      if (game.state.finale > 0) watchFinale();
+      const restarting = game.state.finale > 0;
+      if (restarting) watchFinale();
       else view.eye.follow(game.who, dt, game.state.carried ? game.who.heading - headingBefore : 0);
+      $('hud').hidden = restarting;
+      $('labels').hidden = restarting;
+      if (restarting && mapOpen) showMap(false);
     }
     if (!mapOpen) hud.update(game, view.eye.camera, dt);
     else drawMap();

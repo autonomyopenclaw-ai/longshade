@@ -2,22 +2,29 @@
 // lets the autopilot play the real rules forward, so the frame is one a player can be in.
 import { ISLANDS, bowlOf } from './world/archipelago.js';
 import { GIANTS } from './giants/sixteenGiants.js';
+import { LETTERS, WAX_PER_LETTER } from './discover/giantsLetters.js';
 import { STEP, NO_INPUT } from './game.js';
 import { createAutopilot } from './travel/autopilot.js';
 
 const named = (name) => GIANTS.findIndex((giant) => giant.name === name);
-const journey = (names, at, hour, blooms, read) => ({
-  awake: GIANTS.map((giant) => names.includes(giant.name)), at: named(at), hour, waxMost: 100 + read * 8, seconds: 900, metres: 5200, finished: false,
-  letters: Array.from({ length: 15 }, (_, i) => (i < read ? 'read' : 'unwritten')), blooms: Array.from({ length: blooms }, (_, i) => i * 3),
-});
+/** A journey as a player would have it: every woken giant has handed over its letter, and those for woken giants are read. */
+function journey(names, at, hour, blooms) {
+  const awake = GIANTS.map((giant) => names.includes(giant.name));
+  const letters = LETTERS.map(({ from, to }) => (!awake[from] ? 'unwritten' : awake[to] ? 'read' : 'carried'));
+  return {
+    awake, letters, at: named(at), hour, seconds: 900, metres: 5200, finished: false,
+    waxMost: 100 + letters.filter((letter) => letter === 'read').length * WAX_PER_LETTER,
+    blooms: Array.from({ length: blooms }, (_, i) => i * 3),
+  };
+}
 
 const SIX = ['Kettle', 'Toadstool', 'Hare', 'Bell', 'Owl', 'Lantern'];
 const EIGHT = [...SIX, 'Pear', 'Boot'];
 export const SCENES = {
-  ride: { save: journey(SIX, 'Hare', 9, 9, 3), target: 'Owl', via: 'Ride the Hare', seconds: 30, until: (game, run) => run > 1 && game.who.support === 'shadow', after: 1, view: { yaw: 0.1, pitch: 0.2, zoom: 1.3 } },
-  map: { save: journey(SIX, 'Hare', 9, 9, 3), target: 'Owl', via: 'Ride the Hare', map: true },
-  foot: { save: journey(EIGHT, 'Boot', 2, 14, 5), target: 'Cat', via: 'Ride the Boot', foot: true, after: 6.4, view: { yaw: 0.02, pitch: 0.17, zoom: 1.15 } },
-  glide: { save: journey(EIGHT, 'Lantern', 16.6, 14, 5), target: 'Pear', via: 'Glide off the Lantern', perch: true, look: -1.2, after: 1.2, view: { yaw: 0, pitch: 0.3, zoom: 1 } },
+  ride: { save: journey(SIX, 'Hare', 9, 9), target: 'Owl', via: 'Ride the Hare', seconds: 30, until: (game, run) => run > 1 && game.who.support === 'shadow', after: 1, view: { yaw: 0.1, pitch: 0.2, zoom: 1.3 } },
+  map: { save: journey(SIX, 'Hare', 9, 9), target: 'Owl', via: 'Ride the Hare', map: true },
+  foot: { save: journey(EIGHT, 'Boot', 2, 14), target: 'Cat', via: 'Ride the Boot', foot: true, after: 6.4, view: { yaw: 0.02, pitch: 0.17, zoom: 1.15 } },
+  glide: { save: journey(EIGHT, 'Lantern', 16.6, 14), target: 'Pear', via: 'Glide off the Lantern', perch: true, look: -1.2, after: 1.2, view: { yaw: 0, pitch: 0.3, zoom: 1 } },
 };
 const PLAIN_VIEW = { yaw: 0, pitch: 0.23, zoom: 1 };
 

@@ -3,6 +3,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { COURT_HEIGHT, ISLANDS, bowlOf } from '../world/archipelago.js';
 import { GIANTS } from '../giants/sixteenGiants.js';
+import { lettersFor } from '../discover/giantsLetters.js';
 import { clockText, hoursBetween, isDay } from '../sun/turnTheSun.js';
 import { drawSunDial } from './sunDial.js';
 
@@ -54,13 +55,17 @@ export function createHud(liveMap) {
       const hidden = !goal && bodies.some((b) => b.away < away && Math.abs(b.x - x) < b.half + 50 && y > b.top - 10);
       if (point.z < 1) bodies.push({ away, x, half: GIANTS[i].height * 0.33 * metre, top: y });
       const clash = used.some((u) => Math.abs(u.x - x) < 165 && Math.abs(u.y - y) < 40);
-      const show = point.z < 1 && x > 60 && x < window.innerWidth - 60 && !(x > window.innerWidth - 330 && y < 250) && !(x < 330 && y < 220) && (goal || (away < 1150 && away > 70)) && !clash && !hidden;
+      const onScreen = point.z < 1 && x > 60 && x < window.innerWidth - 60;
+      const overPanels = (x > window.innerWidth - 330 && y < 250) || (x < 410 && y < 320);
+      const worthwhile = goal || (away < 1150 && away > 70);
+      const show = onScreen && !overPanels && worthwhile && !clash && !hidden;
       tag.style.display = show ? '' : 'none';
       if (!show) continue;
       used.push({ x, y });
       tag.className = `label${goal ? ' goal' : ''}${state.awake[i] ? ' awake' : ''}`;
       setText(tag.firstChild, GIANTS[i].name);
-      setText(tag.lastChild, `${Math.round(away / 10) * 10} m`);
+      const post = lettersFor(state, i);
+      setText(tag.lastChild, `${Math.round(away / 10) * 10} m${post > 0 ? ', you have its letter' : ''}`);
       tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   }
